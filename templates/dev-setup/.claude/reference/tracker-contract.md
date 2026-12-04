@@ -248,7 +248,8 @@ printf '%s\n' "<description>" | bash "${CLAUDE_PLUGIN_ROOT}/scripts/parse-story.
 | `FORMAT` | What it is | What the flow does |
 |---|---|---|
 | `story` | a user story: a Connextra sentence and Gherkin scenarios | the scenarios are the requirements — one REQ per scenario, its test the scenario; the discovery skips what they already answer |
-| `epic` | a container of stories, not something to implement | stop before any branch or board write: name its stories (the task's `subtasks`) and point to `sdd` on one of them, or to `multi-sdd --from-epic` |
+| `epic` | a container of features or stories, not something to implement | stop before any branch or board write: name its features or stories (the task's `subtasks`) and point to `sdd` on one of them, or to `multi-sdd --from-epic` |
+| `feature` | a bounded set of stories around one Outcome, not something to implement on its own | the same stop as an `epic`: name its stories and point to `sdd` on one of them, or to `multi-sdd --from-epic <feature>` |
 | `other` | anything else — a task written by hand | the flow runs exactly as it always did |
 
 The new format is used when it is there and never required. The story's

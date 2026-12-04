@@ -21,7 +21,7 @@ Archived paths and units leave the catalogue but stay recoverable; each role res
 
 **Release lanes**
 *Release 1 — No content lost to a wrong click.* A manager archives instead of deleting and can undo it; slicing by outcome. Objective: no deletion is final by accident. Metrics: no support ticket for lost content.
-- EPIC [EPIC-01] Trash bin: US [US-01] Archive a path; US [US-02] Ripristinare un elemento archiviato
+- EPIC [EPIC-01] Trash bin → FEATURE [FEATURE-01] No content lost by mistake: US [US-01] Archive a path; US [US-02] Ripristinare un elemento archiviato
 
 **DoR Check**
 - Narrative — archive, then restore: the order a manager lives it in
@@ -29,5 +29,6 @@ Archived paths and units leave the catalogue but stay recoverable; each role res
 - Gravity — archiving comes before restoring, which needs something archived
 - Functional — every step is something a manager does, none is a layer
 - Walking skeleton vs MVP — the spike tests the data risk; the MVP is the two stories
+- Feature — the single crossing of the epic and the lane is one feature, and nothing is left for a later lane
 - Outcome lanes — archiving and restoring are both needed to lose nothing by mistake
 - Elevator pitch — "deleted content waits in a trash bin until someone decides" fits in one breath

@@ -1,6 +1,6 @@
 ---
 name: story-reviewer
-description: Reviews drafted user stories and epics against INVEST, the writing rules and the project's product context, and returns concrete proposals without editing anything. Use when the story flow has drafts in .stories/ that passed validate-story.sh and need a second reader before the developer approves them.
+description: Reviews drafted user stories, features and epics against INVEST, the writing rules and the project's product context, and returns concrete proposals without editing anything. Use when the story flow has drafts in .stories/ that passed validate-story.sh and need a second reader before the developer approves them.
 tools: Read, Glob, Grep
 model: opus
 effort: high
