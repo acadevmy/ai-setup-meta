@@ -1,6 +1,6 @@
 ---
 name: story
-description: (Beta) Writes a user story, or an epic with its stories, from a short description and optional Figma links, checks it against INVEST and the project's product context, and publishes it to ClickUp after the developer approves it. Use when work has to be turned into a ready-to-build backlog item before anyone runs sdd on it.
+description: (Beta) Writes a user story, or a feature or an epic with its stories, from a short description and optional Figma links, checks it against INVEST and the project's product context, and publishes it to ClickUp after the developer approves it. Use when work has to be turned into a ready-to-build backlog item before anyone runs sdd on it.
 effort: high
 user-invocable: true
 disable-model-invocation: true
@@ -43,7 +43,7 @@ Read these only when the situation calls for them:
 |---|---|---|
 | 1 | Product context — `product.md`, the product | `reference/intake.md` |
 | 2 | The material — description, Figma frames, similar stories | `reference/intake.md` |
-| 3 | The shape — one story, or an epic with its stories | `reference/intake.md` |
+| 3 | The shape — one story, or a container with its stories | `reference/intake.md` |
 | 4 | The questions — only what the context does not answer | `reference/intake.md` |
 | 5 | Drafts in `.stories/<slug>/` | `reference/templates.md` |
 | 6 | Validation — `validate-story.sh`, then the `story-reviewer` agent | below |
@@ -61,8 +61,8 @@ integrate or decline each proposal, once, and re-run the script.
 
 ## Expected output
 
-- one story, or an epic with its stories (and the spikes or tasks they need)
-  as subtasks, in the product's ClickUp list, in `BACKLOG`;
+- one story, or a feature or an epic with its stories as nested subtasks,
+  in the product's ClickUp list, in `BACKLOG`;
 - each tagged with its product, plus `da dettagliare` while it has open points;
 - with `--map`, a story map page linking them;
 - `.stories/<slug>/` gone, or holding only the drafts not created.

@@ -8,20 +8,24 @@
 # be re-read charitably.
 #
 # Checked on every draft: the frontmatter (its keys, the type, the id and the
-# file name, the relations and their targets), no `{{…}}` placeholder left, no
-# `# title` in the body. Per type: a story's Connextra sentence, no conjunction
-# in its "I want" clause, its scenarios (at least one, each with exactly one
-# When, a Given and a Then); an epic's four requirement sections; a task's and
-# a spike's sections; a story map's sections, and across the run that every
-# epic is on its backbone, every story in a release lane, and its walking
-# skeleton holds tasks and spikes only. English and Italian keywords are both
-# accepted.
+# file name, the relations and their targets, the parent each type may have),
+# no `{{…}}` placeholder left, no `# title` in the body, no dependency section
+# in the body (the relations live in the frontmatter). Per type: a story's and
+# a feature's Connextra sentence, with no conjunction in its "I want" clause;
+# a story's scenarios (at least one, each with exactly one When, a Given and a
+# Then); a feature's four sections; an epic's four requirement sections; a
+# task's and a spike's sections; a story map's sections, and across the run
+# that every epic is on its backbone, every feature and story in a release
+# lane, no story in an earlier lane than an item it is blocked by, and its
+# walking skeleton holds tasks and spikes only. English and Italian keywords
+# are both accepted.
 #
 # Warned, not refused: one scenario, or over five; a scenario over five steps
 # (six or seven are allowed when it walks a loading cycle, the wait being a
 # phase of the one behaviour); a release lane titled with a label ("MVP",
 # "Enhancements", "v1.0") instead of the outcome it unlocks; a DoR Check short
-# of its seven lines.
+# of its eight lines; a walking skeleton whose entries do not match the
+# backbone's activities one to one.
 #
 # Usage:
 #   validate-story.sh [--json] <draft.md | folder>…
@@ -91,8 +95,9 @@ done
 # ── Per-file pass ─────────────────────────────────────────────────────────────
 #
 # One awk program per draft. It prints tagged lines: E (error), W (warning),
-# I (the item: id, type, title), R (a relation target, checked across the run
-# once every id is known) and O (the draft has open points).
+# I (the item: id, type, title), R (a relation: its target and relationType,
+# checked across the run once every id is known), M (an item a story map
+# cites: its section, type, id and lane) and O (the draft has open points).
 
 check_file() {
   awk -v file="$1" '
@@ -110,20 +115,29 @@ check_file() {
       }
       in_scen = 0
     }
+    function check_connextra(    c, en, it, want, w) {
+      c = connextra
+      en = (c ~ /^As an? .+, I want .+, so that .+/)
+      it = (c ~ /^Come .+, voglio .+, cos(ì|i) da .+/)
+      if (!en && !it) { err("the Connextra sentence must read \"As a …, I want …, so that …\" (or \"Come …, voglio …, così da …\")"); return }
+      want = c
+      if (en) { sub(/^.*, I want /, "", want); sub(/, so that .*$/, "", want) }
+      else { sub(/^.*, voglio /, "", want); sub(/, cos(ì|i) da .*$/, "", want) }
+      w = " " want " "
+      if (w ~ /[ ,](and|or|e|o|ed|oppure)[ ,]/)
+        err("the \"I want\" clause has a conjunction: " (type == "FEATURE" ? "two capabilities in one feature" : "two features in one story"))
+    }
     function close_relation() {
       if (rel_key != "") {
         if (r_title == "" || r_type == "" || r_reltype == "" || r_reason == "")
           err("relation \"" rel_key "\" needs title, type, relationType and reason")
-        if (r_type != "" && r_type !~ /^(US|EPIC|TASK|SPIKE)$/)
-          err("relation \"" rel_key "\" has type " r_type " (US, EPIC, TASK or SPIKE)")
+        if (r_type != "" && r_type !~ /^(US|FEATURE|EPIC|TASK|SPIKE)$/)
+          err("relation \"" rel_key "\" has type " r_type " (US, FEATURE, EPIC, TASK or SPIKE)")
         if (r_reltype != "" && r_reltype !~ /^(PARENT|BLOCKED_BY|RELATED)$/)
           err("relation \"" rel_key "\" has relationType " r_reltype " (PARENT, BLOCKED_BY or RELATED)")
-        if (r_reltype == "PARENT") {
-          parents++
-          if (r_type != "EPIC") err("the parent \"" rel_key "\" is a " r_type ": a parent is always an EPIC")
-        }
+        if (r_reltype == "PARENT") { parents++; parent_key = rel_key; parent_type = r_type }
         if (rel_key == id) err("a relation points at the draft itself")
-        print "R\t" file "\t" rel_key
+        print "R\t" file "\t" rel_key "\t" r_reltype
       }
       rel_key = ""; r_title = ""; r_type = ""; r_reltype = ""; r_reason = ""
     }
@@ -198,6 +212,8 @@ check_file() {
         bsection = h
         if (h == "User Story" || h == "Introduction") connextra_next = 1
         if (h == "Open points") open_points = 1
+        if (tolower(h) ~ /^(depends on|dependencies|blocked by|related|related items)$/)
+          err("the body has a **" h "** section: relations live in the frontmatter only")
         next
       }
 
@@ -209,11 +225,12 @@ check_file() {
       # A story map cites the items it lays out as TYPE [id]: collected per
       # section, checked across the run once every draft is known.
       rest = line
-      while (match(rest, /(EPIC|US|TASK|SPIKE) \[[A-Za-z0-9._-]+\]/)) {
+      if (bsection == "Release lanes" && line ~ /^\*Release [0-9]+/) lane_no++
+      while (match(rest, /(EPIC|FEATURE|US|TASK|SPIKE) \[[A-Za-z0-9._-]+\]/)) {
         ref = substr(rest, RSTART, RLENGTH)
         rtype = ref; sub(/ .*/, "", rtype)
         rid = ref; sub(/^[A-Z]+ \[/, "", rid); sub(/\]$/, "", rid)
-        print "M\t" bsection "\t" rtype "\t" rid
+        print "M\t" bsection "\t" rtype "\t" rid "\t" (bsection == "Release lanes" ? lane_no + 0 : 0)
         rest = substr(rest, RSTART + RLENGTH)
       }
       if (bsection == "DoR Check" && line ~ /^[-*][ \t]+/) dor++
@@ -254,40 +271,46 @@ check_file() {
       if (id != "" && id !~ /^[A-Za-z0-9][A-Za-z0-9._-]*$/) err("id \"" id "\" is not a plain identifier")
       base = file; sub(/^.*\//, "", base)
       if (id != "" && base != id ".md") err("the file must be named " id ".md")
-      if (type != "" && type !~ /^(US|EPIC|TASK|SPIKE|MAP)$/) err("type " type " is not US, EPIC, TASK, SPIKE or MAP")
+      if (type != "" && type !~ /^(US|FEATURE|EPIC|TASK|SPIKE|MAP)$/) err("type " type " is not US, FEATURE, EPIC, TASK, SPIKE or MAP")
       if (type == "MAP" && has_relations) err("a MAP has no relations: it lists its items in the body")
       if (type != "MAP" && has_page) err("page is written on a MAP only")
       if (parents > 1) err(parents " PARENT relations (at most one)")
-      if (type == "EPIC" && parents > 0) err("an EPIC has no parent: the workspace nests one level")
+      if (type == "EPIC" && parents > 0) err("an EPIC has no parent")
+      if (parents == 1) {
+        allowed = ""
+        if (type == "FEATURE") allowed = "EPIC"
+        else if (type == "US") allowed = "FEATURE|EPIC"
+        else if (type == "TASK") allowed = "US|EPIC"
+        else if (type == "SPIKE") allowed = "US|FEATURE|EPIC"
+        if (allowed != "" && parent_type != "" && parent_type !~ ("^(" allowed ")$")) {
+          shown = allowed; gsub(/\|/, " or ", shown)
+          err("the parent \"" parent_key "\" is a " parent_type ": not a valid parent for a " type " (" shown ")")
+        }
+      }
 
       if (type == "US") {
         if (!("User Story" in heading)) err("no **User Story** section")
         else if (connextra == "") err("no Connextra sentence under **User Story**")
-        else {
-          c = connextra
-          en = (c ~ /^As an? .+, I want .+, so that .+/)
-          it = (c ~ /^Come .+, voglio .+, cos(ì|i) da .+/)
-          if (!en && !it) err("the Connextra sentence must read \"As a …, I want …, so that …\" (or \"Come …, voglio …, così da …\")")
-          else {
-            want = c
-            if (en) { sub(/^.*, I want /, "", want); sub(/, so that .*$/, "", want) }
-            else { sub(/^.*, voglio /, "", want); sub(/, cos(ì|i) da .*$/, "", want) }
-            w = " " want " "
-            if (w ~ /[ ,](and|or|e|o|ed|oppure)[ ,]/) err("the \"I want\" clause has a conjunction: two features in one story")
-          }
-        }
+        else check_connextra()
         if (!("Acceptance Criteria" in heading)) err("no **Acceptance Criteria** section")
         if (scenarios == 0) err("no **Scenario:** under the acceptance criteria")
         else if (scenarios == 1) warn("one scenario: a story usually needs two to five (happy path and edge cases)")
         else if (scenarios > 5) warn(scenarios " scenarios: over five usually means split — or state the atomicity exception")
+      }
+      if (type == "FEATURE") {
+        n = split("Introduction|Outcome|Constraints|Out of Scope", req, "|")
+        for (i = 1; i <= n; i++) if (!(req[i] in heading)) err("no **" req[i] "** section")
+        if (("Introduction" in heading) && connextra == "") err("no Connextra sentence under **Introduction**")
+        else if (connextra != "") check_connextra()
+        if (scenarios > 0) err("a FEATURE has no scenarios: its stories carry them")
       }
       if (type == "EPIC") {
         n = split("Introduction|Product requirement|Technical requirement|Design requirement", req, "|")
         for (i = 1; i <= n; i++) if (!(req[i] in heading)) err("no **" req[i] "** section")
       }
       if (type == "TASK") {
-        if (!("Task Outcome" in heading)) err("no **Task Outcome** section")
-        if (!("Acceptance Criteria" in heading)) err("no **Acceptance Criteria** section")
+        n = split("Task Outcome|Actions|Acceptance Criteria|Definition of Done", req, "|")
+        for (i = 1; i <= n; i++) if (!(req[i] in heading)) err("no **" req[i] "** section")
       }
       if (type == "SPIKE") {
         n = split("Task Outcome|Timebox|Expected output|Exit criteria", req, "|")
@@ -297,7 +320,7 @@ check_file() {
       if (type == "MAP") {
         n = split("Introduction|Outcome|Backbone|Walking Skeleton|Release lanes|DoR Check", req, "|")
         for (i = 1; i <= n; i++) if (!(req[i] in heading)) err("no **" req[i] "** section")
-        if (("DoR Check" in heading) && dor < 7) warn("the DoR Check has " dor + 0 " lines (seven: narrative, vertical, gravity, functional, walking skeleton vs MVP, outcome lanes, elevator pitch)")
+        if (("DoR Check" in heading) && dor < 8) warn("the DoR Check has " dor + 0 " lines (eight: narrative, vertical, gravity, functional, walking skeleton vs MVP, feature, outcome lanes, elevator pitch)")
       }
 
       if (figma) print "F\t" id
@@ -330,7 +353,7 @@ for f in "${FILES[@]}"; do
       W) WARNINGS=$(add_line "$WARNINGS" "$a") ;;
       I) ITEMS=$(add_line "$ITEMS" "$a $b $c"); IDS=$(add_line "$IDS" "$a")
          if [ "$b" = "MAP" ]; then MAPS=$((MAPS + 1)); MAP_DRAFT="$f"; fi ;;
-      R) RELS=$(add_line "$RELS" "$a"$'\t'"$b") ;;
+      R) RELS=$(add_line "$RELS" "$a"$'\t'"$b"$'\t'"$c") ;;
       F) FIGMA_RUN=1 ;;
       D) NO_FRAME=$(add_line "$NO_FRAME" "$f"$'\t'"$a") ;;
       O) OPEN_POINTS=$(add_line "$OPEN_POINTS" "$a") ;;
@@ -351,9 +374,9 @@ EOF
 
 # A provisional id points at a draft of this run, so it has to exist here. A
 # ClickUp custom id (DE-123) points at an item that already exists.
-while IFS=$'\t' read -r from target; do
+while IFS=$'\t' read -r from target _; do
   [ -n "${target:-}" ] || continue
-  if printf '%s' "$target" | grep -qE '^(US|EPIC|TASK|SPIKE)-[0-9]+$' \
+  if printf '%s' "$target" | grep -qE '^(US|FEATURE|EPIC|TASK|SPIKE)-[0-9]+$' \
      && ! printf '%s\n' "$IDS" | grep -qxF "$target"; then
     ERRORS=$(add_line "$ERRORS" "$from: relation to $target, which is not drafted in this run")
   fi
@@ -378,10 +401,10 @@ fi
 
 if [ "$MAPS" -eq 1 ]; then
   # Only the map cites items in its body; the other drafts declare relations.
-  MAPREFS=$(check_file "$MAP_DRAFT" | awk -F '\t' '$1 == "M" { print $2 "\t" $3 "\t" $4 }')
-  while IFS=$'\t' read -r section rtype rid; do
+  MAPREFS=$(check_file "$MAP_DRAFT" | awk -F '\t' '$1 == "M" { print $2 "\t" $3 "\t" $4 "\t" $5 }')
+  while IFS=$'\t' read -r section rtype rid _; do
     [ -n "${rid:-}" ] || continue
-    if printf '%s' "$rid" | grep -qE '^(US|EPIC|TASK|SPIKE)-[0-9]+$' \
+    if printf '%s' "$rid" | grep -qE '^(US|FEATURE|EPIC|TASK|SPIKE)-[0-9]+$' \
        && ! printf '%s\n' "$IDS" | grep -qxF "$rid"; then
       ERRORS=$(add_line "$ERRORS" "$MAP_DRAFT: the map cites $rtype [$rid], which is not drafted in this run")
     fi
@@ -395,7 +418,7 @@ MAPEOF
     [ -n "${iid:-}" ] || continue
     case "$itype" in
       EPIC) where="Backbone" ;;
-      US) where="Release lanes" ;;
+      FEATURE|US) where="Release lanes" ;;
       *) continue ;;
     esac
     if ! printf '%s\n' "$MAPREFS" | awk -F '\t' -v s="$where" -v i="$iid" '$1 == s && $3 == i { found = 1 } END { exit !found }'; then
@@ -404,6 +427,30 @@ MAPEOF
   done <<MAPEOF
 $ITEMS
 MAPEOF
+
+  # A story never sits in an earlier lane than an item it is blocked by: the
+  # lane would ship a behaviour whose prerequisite has not shipped yet.
+  ID_OF_FILE=$(for f in "${FILES[@]}"; do
+    awk -v f="$f" '/^---$/ { n++; next } n == 1 && /^id:/ { sub(/^id:[ \t]*/, ""); gsub(/"/, ""); print f "\t" $0; exit }' "$f"
+  done)
+  while IFS=$'\t' read -r from target reltype; do
+    [ "${reltype:-}" = "BLOCKED_BY" ] || continue
+    fid=$(printf '%s\n' "$ID_OF_FILE" | awk -F '\t' -v f="$from" '$1 == f { print $2 }')
+    lane_from=$(printf '%s\n' "$MAPREFS" | awk -F '\t' -v i="$fid" '$1 == "Release lanes" && $3 == i { print $4; exit }')
+    lane_to=$(printf '%s\n' "$MAPREFS" | awk -F '\t' -v i="$target" '$1 == "Release lanes" && $3 == i { print $4; exit }')
+    if [ -n "$lane_from" ] && [ -n "$lane_to" ] && [ "$lane_from" -lt "$lane_to" ]; then
+      ERRORS=$(add_line "$ERRORS" "$MAP_DRAFT: $fid sits in lane $lane_from but is blocked by $target in lane $lane_to: move the blocker up or the item down")
+    fi
+  done <<RELEOF
+$RELS
+RELEOF
+
+  # One walking-skeleton entry per backbone activity.
+  EPICS_N=$(printf '%s\n' "$MAPREFS" | awk -F '\t' '$1 == "Backbone" && $2 == "EPIC" { s[$3] = 1 } END { print length(s) }')
+  SKEL_N=$(printf '%s\n' "$MAPREFS" | awk -F '\t' '$1 == "Walking Skeleton" { s[$3] = 1 } END { print length(s) }')
+  if [ "$SKEL_N" -gt 0 ] && [ "$SKEL_N" -ne "$EPICS_N" ]; then
+    WARNINGS=$(add_line "$WARNINGS" "$MAP_DRAFT: the walking skeleton has $SKEL_N entries for $EPICS_N backbone activities: one per activity")
+  fi
 fi
 
 VALID=true

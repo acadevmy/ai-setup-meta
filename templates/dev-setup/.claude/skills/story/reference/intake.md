@@ -41,7 +41,7 @@ index. Then read the product's own context file as well: it wins over the root
 section by section. Read the files of no other product.
 
 A request that genuinely spans products (the same feature on Shop and on
-Backoffice) is an Epic tagged with every product, whose stories each belong to
+Backoffice) is an Epic or a Feature tagged with every product, whose stories each belong to
 one product.
 
 Keep from the context: the persona names, the story language, the ClickUp list
@@ -99,19 +99,29 @@ capabilities, so two stories (`writing-rules.md`, Splitting). Then decide, as
 `model.md` says:
 
 - one activity, one INVEST story → a standalone story;
-- one activity, several stories → an Epic with its stories;
+- one activity, several stories, a bounded capability — an Outcome, a start
+  and an end → a Feature with its stories;
+- one activity, several stories, an open area with no end in sight → an Epic
+  with its stories;
 - several activities → one Epic per activity, ordered with
   `story-mapping.md`.
 
 With `--map`, the shape includes the map: draft it **before** the stories —
 the backbone gives you the epics, the user tasks the candidate stories — and
-finish its release lanes once the stories exist. A map of a single story is
-not a map: say so and ask whether to drop `--map`. Its page goes in the
-`Story maps` doc of `product.md`'s backlog conventions; when there is none,
-ask at the approval (`publish.md`).
+trace its release lanes there too, assigning each user task to the lane whose
+outcome needs it. Every crossing of an Epic and a lane that receives a user
+task is a Feature, drafted before its stories, with the Epic as parent; the
+stories are born inside those features. Fill the lanes with the story ids once
+the stories exist. A map of a single story is not a map: say so and ask
+whether to drop `--map`. Its page goes in the `Story maps` doc of
+`product.md`'s backlog conventions; when there is none, ask at the approval
+(`publish.md`).
 
-State it in two lines — what you will write and why — before drafting. The
-developer can override it in the approval.
+State it in three lines before drafting: what you will write, why, and the
+**working criteria** — the general rules from `writing-rules.md` and
+`product.md` this run leans on (the persona, the split pattern you expect, a
+constraint that shapes every story). The developer can override any of it in
+the approval.
 
 ## 4. The questions
 
