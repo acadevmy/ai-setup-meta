@@ -12,6 +12,7 @@ and the **plugin + marketplace** system that distributes them to developer proje
 | [docs/migration-v2-to-v3.md](docs/migration-v2-to-v3.md) | Coming from plugin v2: every breaking change and the UPDATE procedure |
 | [docs/training.md](docs/training.md) | Running a team session on the v3 model — three live demos |
 | [docs/workflow.md](docs/workflow.md) | Maintaining this repo: branching, CI, releases |
+| [docs/flows.md](docs/flows.md) | Every flow, hook and checkpoint of the plugin, drawn in Mermaid |
 | [AGENTS.md](AGENTS.md) | The ground truth for an agent working in this repo |
 
 ## Setup for developers
@@ -182,6 +183,7 @@ ai-setup-meta/
     ├── migration-v2-to-v3.md    # Breaking changes and the UPDATE procedure
     ├── training.md              # Team session material
     ├── workflow.md              # Maintaining this repo
+    ├── flows.md                 # Every flow drawn in Mermaid
     └── legacy/                  # Archived material, outside the product
 ```
 

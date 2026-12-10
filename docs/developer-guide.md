@@ -150,6 +150,9 @@ settings that go with them.
 
 ## 2. A task, end to end
 
+Every flow below is also drawn, step by step and with each stop marked, in
+[flows.md](./flows.md).
+
 ```
 /dev-setup:sdd DE-123
        │
