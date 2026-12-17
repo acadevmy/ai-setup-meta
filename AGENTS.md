@@ -961,8 +961,8 @@ The ClickUp connector is available with OAuth authentication: use the
 
 ## The documentation, and why it cannot go stale quietly
 
-Five pages, each with one job. Writing a sixth is nearly always a sign that one
-of these five should have grown a section instead.
+Six pages, each with one job. Writing a seventh is nearly always a sign that one
+of these six should have grown a section instead.
 
 | Page | Answers |
 |---|---|
@@ -971,6 +971,7 @@ of these five should have grown a section instead.
 | `docs/migration-v2-to-v3.md` | "What broke?" Every breaking change of the chain, and the UPDATE procedure |
 | `docs/training.md` | "Why is it like this?" Facilitator material: the mental model and three live demos |
 | `docs/workflow.md` | "How do I change the plugin?" Branching, CI, releases |
+| `docs/flows.md` | "What happens, and where do I decide?" Every flow, hook and checkpoint drawn in Mermaid — the skills win if the two disagree |
 
 `README.md` is the index and the meta-repo's own architecture; `AGENTS.md` (this
 file) is the ground truth for an agent.
@@ -1044,4 +1045,4 @@ Before opening a PR, check that:
 This file is updated by hand, through a PR against `next`. Never edit it directly on `main` or `next`.
 
 ---
-*Version: 2.45.0 — bump the version number on every substantial change*
+*Version: 2.46.0 — bump the version number on every substantial change*
