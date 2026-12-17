@@ -17,7 +17,7 @@
 #   --json          emit a flat JSON object
 #
 # Keys:
-#   FORMAT          story | epic | other
+#   FORMAT          story | feature | epic | other
 #   CONNEXTRA       the "As a …, I want …, so that …" sentence, empty when none
 #   SCENARIO_COUNT  how many **Scenario:** blocks the description holds
 #   SCENARIOS       newline-separated scenario titles, in order
@@ -109,6 +109,9 @@ if has_section "User Story" && [ -n "$CONNEXTRA" ] && has_section "Acceptance Cr
 elif has_section "Introduction" && has_section "Product requirement" \
      && has_section "Technical requirement" && has_section "Design requirement"; then
   FORMAT=epic
+elif has_section "Introduction" && [ -n "$CONNEXTRA" ] && has_section "Outcome" \
+     && has_section "Constraints" && has_section "Out of Scope"; then
+  FORMAT=feature
 fi
 
 json_set FORMAT "$FORMAT"

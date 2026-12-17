@@ -48,9 +48,9 @@ of the set with the board untouched — rerun `multi-preflight.sh` with the ids
 that remain, and zero remaining is a refusal like any other.
 
 **Epics and open points.** Read each description's format with
-`parse-story.sh` ("The story format" in the contract). An `epic` among the ids
-is not a task: it drops out of the set, and the message names
-`--from-epic <id>`. A story with open points — or the `da dettagliare` tag —
+`parse-story.sh` ("The story format" in the contract). An `epic` or a
+`feature` among the ids is not a task: it drops out of the set, and the
+message names `--from-epic <id>`. A story with open points — or the `da dettagliare` tag —
 goes through the contract's open-points gate here, before anything starts:
 **answer them now** and the answers travel to its run, appended to the
 description it receives under a final `**Answers to open points**` section;
@@ -59,7 +59,9 @@ it from the set, board untouched. Never let a run discover an open point the
 developer could have answered in this phase.
 
 **`--from-epic <id>`.** Read the epic (`INTENT: read`): its `subtasks` are the
-candidates. Keep the stories not yet `DONE` whose `blocked_by` names no other
+candidates. The id may also be a feature, whose subtasks are its stories; an
+epic whose subtasks are features gives the stories of its features instead —
+read each feature in the epic's order and take its subtasks. Keep the stories not yet `DONE` whose `blocked_by` names no other
 story still open in the epic — a blocked story cannot run beside the one it
 waits on — and say which ones wait, and on what. Take at most the cap, in the
 epic's order, then run the gate again with their ids, one quoted `--task`

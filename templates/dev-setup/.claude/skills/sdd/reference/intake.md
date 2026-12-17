@@ -67,8 +67,9 @@ refers to these.
 in the tracker contract says, and keep `FORMAT`, `SCENARIOS` and
 `OPEN_POINTS`:
 
-- `epic` → stop here, before the branch: list its stories and point to one of
-  them, or to `/dev-setup:multi-sdd --from-epic <key>`;
+- `epic` or `feature` → stop here, before the branch: list its features or
+  stories and point to one of them, or to `/dev-setup:multi-sdd --from-epic
+  <key>`;
 - `story` with open points, or the `da dettagliare` tag → the open-points gate
   of the same contract, ending the turn on it. Answers given there are carried
   into the discovery as constraints; **Leave it** stops with the task
