@@ -6,6 +6,14 @@ The `[X.Y.Z]` sections are generated from the conventional commits since the las
 Do not edit the dated sections by hand — they are overwritten on the next run.
 -->
 
+## [4.9.0](https://github.com/acadevmy/ai-setup-meta/compare/dev-setup-v4.8.0...dev-setup-v4.9.0) (2026-12-17)
+
+
+### Features
+
+* **story:** Add the Feature between Epic and story, and the user-story-writer refinements ([a1668a3](https://github.com/acadevmy/ai-setup-meta/commit/a1668a347ddf9ad07c2710ab4ddbe38aec4e39c2))
+* **story:** Add the Feature between Epic and story, and the user-story-writer refinements ([99fed41](https://github.com/acadevmy/ai-setup-meta/commit/99fed41ea07d35a4278b6140f0760dd203d6140b))
+
 ## [4.8.0](https://github.com/acadevmy/ai-setup-meta/compare/dev-setup-v4.7.0...dev-setup-v4.8.0) (2026-11-20)
 
 
