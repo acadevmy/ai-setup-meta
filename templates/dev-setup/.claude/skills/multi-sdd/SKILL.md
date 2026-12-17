@@ -14,7 +14,7 @@ holds no development logic, and every line of spec → challenge → dev → ver
 lives in `workflows/auto-sdd-run.js`.
 
 **Usage**: `/dev-setup:multi-sdd DE-1 DE-2 …`, `--from-sprint <n>` (the first
-`n` `READY` tasks) or `--from-epic <id>` (an epic's stories).
+`n` `READY` tasks) or `--from-epic <id>` (an epic's or a feature's stories).
 
 The chat is a control tower: the human parts happen **before** the fan-out or
 **after**, never braided through it. Parallel *interactive* work stays

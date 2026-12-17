@@ -2178,18 +2178,18 @@ story_exit() {
 }
 STORY_BAD=$(story "$STORY_FIX/invalid" | jq -r '.ERRORS')
 
-assert_eq "a valid epic, its stories and a spike pass" "true" \
+assert_eq "a valid epic, its feature, its stories, a task and a spike pass" "true" \
   "$(story "$STORY_FIX/valid" | jq -r '.VALID')"
 assert_eq "and the caller sees a zero exit" "0" "$(story_exit "$STORY_FIX/valid")"
-assert_eq "every draft in the folder is read" "5" \
+assert_eq "every draft in the folder is read" "7" \
   "$(story "$STORY_FIX/valid" | jq -r '.CHECKED')"
 assert_eq "a story with the optional Out of Scope section passes" "true" \
-  "$(story "$STORY_FIX/valid/US-01.md" "$STORY_FIX/valid/EPIC-01.md" | jq -r '.VALID')"
+  "$(story "$STORY_FIX/valid/US-01.md" "$STORY_FIX/valid/FEATURE-01.md" "$STORY_FIX/valid/EPIC-01.md" | jq -r '.VALID')"
 # The open points are what the da dettagliare tag is applied from.
 assert_eq "the draft with an Open points section is reported" "US-02" \
   "$(story "$STORY_FIX/valid" | jq -r '.OPEN_POINTS')"
 assert_eq "an Italian story (Come … voglio … così da, Dato/Quando/Allora) passes" "true" \
-  "$(story "$STORY_FIX/valid/US-02.md" "$STORY_FIX/valid/EPIC-01.md" "$STORY_FIX/valid/SPIKE-01.md" | jq -r '.VALID')"
+  "$(story "$STORY_FIX/valid/US-02.md" "$STORY_FIX/valid/FEATURE-01.md" "$STORY_FIX/valid/EPIC-01.md" "$STORY_FIX/valid/SPIKE-01.md" | jq -r '.VALID')"
 
 assert_eq "an invalid folder is refused with exit 3" "3" "$(story_exit "$STORY_FIX/invalid")"
 assert_contains "a story with no value clause is refused" "$STORY_BAD" \
@@ -2203,8 +2203,25 @@ assert_contains "a key outside the schema is refused" "$STORY_BAD" \
 assert_contains "a leftover placeholder is refused" "$STORY_BAD" "keeps a {{…}} placeholder"
 assert_contains "a # title in the body is refused" "$STORY_BAD" "the body starts with a # title"
 assert_contains "a story with no scenario is refused" "$STORY_BAD" "US-13.md: no **Scenario:**"
-# The workspace nests one level: an epic under an epic has nowhere to go.
+# The chain is Epic → Feature → story → task: each type has its own parents.
 assert_contains "an epic with a parent is refused" "$STORY_BAD" "an EPIC has no parent"
+assert_contains "a feature under a story is refused" "$STORY_BAD" \
+  "FEATURE-10.md: the parent \"DE-500\" is a US: not a valid parent for a FEATURE (EPIC)"
+assert_contains "a task under a feature is refused" "$STORY_BAD" \
+  "TASK-10.md: the parent \"DE-501\" is a FEATURE: not a valid parent for a TASK (US or EPIC)"
+assert_contains "a feature missing its Constraints section is refused" "$STORY_BAD" \
+  "FEATURE-10.md: no **Constraints** section"
+assert_contains "a conjunction in a feature's I want clause is refused" "$STORY_BAD" \
+  "FEATURE-10.md: the \"I want\" clause has a conjunction: two capabilities in one feature"
+assert_contains "a feature with scenarios is refused" "$STORY_BAD" \
+  "FEATURE-10.md: a FEATURE has no scenarios"
+assert_contains "a task without its Actions checklist is refused" "$STORY_BAD" \
+  "TASK-10.md: no **Actions** section"
+assert_contains "a task without its Definition of Done is refused" "$STORY_BAD" \
+  "TASK-10.md: no **Definition of Done** section"
+# The relations live in the frontmatter: a copy in the body drifts from them.
+assert_contains "a dependency section in the body is refused" "$STORY_BAD" \
+  "TASK-10.md: the body has a **Depends on** section"
 assert_contains "an epic missing a requirement section is refused" "$STORY_BAD" \
   "no **Design requirement** section"
 # Publication deletes <id>.md, so the name is part of the contract.
@@ -2235,6 +2252,18 @@ assert_contains "an epic missing from the backbone is refused" "$STORY_BAD_MAP" 
   "EPIC [EPIC-01] is drafted but missing from the map's Backbone"
 assert_contains "a story missing from the release lanes is refused" "$STORY_BAD_MAP" \
   "US [US-01] is drafted but missing from the map's Release lanes"
+assert_contains "a feature missing from the release lanes is refused" "$STORY_BAD_MAP" \
+  "FEATURE [FEATURE-01] is drafted but missing from the map's Release lanes"
+# A lane never ships a behaviour before what it is blocked by.
+STORY_LANES=$(story "$STORY_FIX/invalid-lanes")
+assert_contains "a story in an earlier lane than its blocker is refused" \
+  "$(printf '%s' "$STORY_LANES" | jq -r '.ERRORS')" \
+  "US-02 sits in lane 1 but is blocked by US-01 in lane 2"
+assert_eq "and it is the only error of that run" "1" \
+  "$(printf '%s' "$STORY_LANES" | jq -r '.ERRORS' | grep -c .)"
+assert_contains "two skeleton entries for one activity is a warning" \
+  "$(printf '%s' "$STORY_LANES" | jq -r '.WARNINGS')" \
+  "the walking skeleton has 2 entries for 1 backbone activities"
 # A run that has Figma frames gives each story its own, never the bare file.
 STORY_BAD_FIGMA=$(story "$STORY_FIX/invalid-figma" | jq -r '.ERRORS')
 assert_contains "a story without its frame is refused when the run has Figma" "$STORY_BAD_FIGMA" \
@@ -2273,6 +2302,9 @@ assert_contains "its open points are returned" \
 # An epic is not something to implement: the flows stop on it.
 assert_eq "an epic is recognised" "epic" \
   "$(story_body "$STORY_FIX/valid/EPIC-01.md" | parse | jq -r '.FORMAT')"
+# A feature is a container of stories too: the flows stop on it as on an epic.
+assert_eq "a feature is recognised" "feature" \
+  "$(story_body "$STORY_FIX/valid/FEATURE-01.md" | parse | jq -r '.FORMAT')"
 # The new format is used when it is there, never required.
 assert_eq "a hand-written description is other" "other" \
   "$(printf 'Add a CSV export to the orders page.\n' | parse | jq -r '.FORMAT')"

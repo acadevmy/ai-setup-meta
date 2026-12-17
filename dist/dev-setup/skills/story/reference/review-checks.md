@@ -48,9 +48,25 @@ Per **story**:
 7. **Inventions.** Anything stated as fact that neither the request, nor the
    material, nor `product.md` supports — it must become an open point.
 
+Per **feature**: the capability fits one sentence one level above its
+stories, with no "and" (one would make it two features); the Outcome is a
+measurable benefit; every constraint holds for all its stories, is not a
+Given/When/Then in disguise nor a project-wide rule, and cites its source;
+the Out of Scope names what a reader would assume is included and where it
+goes — usually the next lane's feature in the same Epic; its spec fits one
+review session — a feature with a single story is a story, one that chases two
+outcomes is two features; its stories, together, deliver its Outcome and
+nothing outside it.
+
 Per **epic**: the four requirement sections are filled or say why not; its
-stories, together, cover the product requirement and nothing outside its
-scope.
+features — or its stories, when it has none — together cover the product
+requirement and nothing outside its scope; it is an open area, not a bounded
+capability that should have been a feature.
+
+Per **task** and **spike**: it hangs from the item it serves (`model.md`, The
+hierarchy) — a task under the story it builds for, a spike under the item
+whose question it answers — never parked as a sibling of that item; the item
+it unblocks declares it with `BLOCKED_BY`.
 
 Per **story map**, when there is one: the backbone reads as a story in time,
 with no architecture column; every lane crosses every Epic (no Epic finished
@@ -58,7 +74,11 @@ before another starts); each Epic's stories are in priority order with no tie;
 the walking skeleton holds tasks and spikes only and is not the MVP; every
 lane is titled with the outcome it unlocks, never a label like "MVP" or
 "Release 2", and every story in it is strictly necessary to that outcome;
-every line of the DoR Check carries real reasoning, not a tick.
+every crossing of an Epic and a lane that carries work has exactly one
+feature, and each story sits under the feature of its crossing; no story sits
+in an earlier lane than an item it is blocked by; the walking skeleton has one
+entry per activity; every line of the DoR Check carries real reasoning, not a
+tick.
 
 Across the run: no two stories overlap; every `BLOCKED_BY` is a real
 dependency — it follows causality, like a detail on the list that opens it —

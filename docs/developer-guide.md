@@ -30,7 +30,7 @@ document. [training.md](./training.md) is the long version of that sentence.
 ```
 /dev-setup:setup      ← one-off, per project
        │
-/dev-setup:story      ← (beta) writes the story (or the epic) on ClickUp
+/dev-setup:story      ← (beta) writes the story (or the feature, or the epic) on ClickUp
        │
        ├── /dev-setup:quick     ← a fix or chore: branch, change, commit, MR
        │
@@ -78,13 +78,16 @@ component, dependency or public interface. Claude may say a task looks
 misrouted; the routing is yours, and the command you type is the decision.
 
 **Where `story` sits.** Before the others: it turns a request into a user
-story — or an epic with its stories — with Gherkin scenarios, checked against
-INVEST and against the project's `product.md`, and creates it on ClickUp only
-after you approve the drafts. The drafts live in `.stories/` (gitignored) until
+story — or a feature or an epic with its stories — with Gherkin scenarios,
+checked against INVEST and against the project's `product.md`, and creates it
+on ClickUp only after you approve the drafts. Each item is a subtask of its
+parent — Epic, Feature, story, then the tasks and spikes a story needs — so
+the ClickUp space needs nested subtasks and a `Feature` task type. The drafts live in `.stories/` (gitignored) until
 then; choose **Keep the drafts** at the approval to try it without touching the
 board. A story that still has open points is tagged `da dettagliare`. With
 `--map` it also writes the story map — the backbone of epics, the walking
-skeleton, the release lanes — as a page of the ClickUp Doc named under
+skeleton, the release lanes with a feature at every crossing of an epic and a
+lane — as a page of the ClickUp Doc named under
 `Story maps` in `product.md`; every epic links to it, and the release plan
 lives there only.
 

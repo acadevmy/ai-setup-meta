@@ -1,8 +1,9 @@
 # Story mapping — as a thinking tool
 
 When the request covers more than one user activity, and always with `--map`.
-The map decides which epics exist, which stories each one needs, what is
-missing, and in which order the stories are released. Without `--map` you
+The map decides which epics exist, which features slice them, which stories
+each feature needs, what is missing, and in which order the stories are
+released. Without `--map` you
 build it in your head; with `--map` you draft it as `MAP-01.md`
 (`templates.md`) and it is published as a ClickUp Doc page. Sources: Jeff Patton, *The New Backlog* and *User Story
 Mapping*; Kenneth Rubin, *Essential Scrum*.
@@ -13,7 +14,7 @@ Mapping*; Kenneth Rubin, *Essential Scrum*.
 - [The map](#the-map)
 - [Five binding rules](#five-binding-rules)
 - [Slicing the release lanes](#slicing-the-release-lanes)
-- [How the map becomes epics and stories](#how-the-map-becomes-epics-and-stories)
+- [How the map becomes epics, features and stories](#how-the-map-becomes-epics-features-and-stories)
 - [The checks before you draft](#the-checks-before-you-draft)
 
 ## Why a flat backlog is not enough
@@ -104,17 +105,30 @@ bottom:
 Whatever the pattern, the cut is **always horizontal** (rule 2): a lane takes
 a little of every activity and sacrifices depth for the completed journey.
 
-## How the map becomes epics and stories
+## How the map becomes epics, features and stories
 
 - **The backbone generates the epics.** Each activity becomes exactly one
   Epic, with the same title.
-- **The user tasks become stories** under their Epic — the ones that pass
-  INVEST once written.
+- **The lanes come before the stories.** Trace them on the map first, and
+  assign each user task to the lane whose outcome needs it.
+- **Every crossing is a Feature.** The stretch of an Epic that falls in a
+  lane is a Feature: one for every crossing of an Epic and a lane that
+  receives work, with the Epic as parent. Its boundary is natural — what stays
+  out is, as a rule, the Feature of the next lane in the same Epic. It is the
+  unit handed to the spec and reviewed: an Epic is too big for one review, a
+  story too small to justify its cost.
+- **The user tasks become stories** under the Feature of their crossing — the
+  ones that pass INVEST once written.
 - **The walking skeleton becomes tasks or spikes** under the Epic of the
-  activity they cross: not stories, and not held to the story rules.
-- **The lanes slice the epics.** Each release takes stories from every Epic,
+  activity they cross — exactly one entry per activity, each naming the item
+  and the technical risk it tests: not stories, and not held to the story
+  rules.
+- **The lanes slice the epics.** Each release takes a Feature from every Epic,
   in backbone order: "finish all of Search, then start Checkout" is
   waterfall. The epics stay open in parallel.
+- **A lane never precedes what blocks it.** A story cannot sit in an earlier
+  lane than an item it is `BLOCKED_BY`: either the blocker moves up, or the
+  story moves down with it — and into the Feature of that lane.
 - **The order of creation** follows the lanes: lane by lane, and within a
   lane, left to right along the backbone — never Epic by Epic. Express what
   really must come first as `BLOCKED_BY`, and say the release order in the
@@ -124,8 +138,8 @@ a little of every activity and sacrifices depth for the completed journey.
   free to be re-planned without touching them.
 
 When one Epic is itself too big, zoom: map that Epic alone and its activities
-become separate epics. The workspace is one level deep, so they sit side by
-side, never nested.
+become separate epics, side by side on the board; the same chain — Epic,
+Feature, story — repeats at every scale.
 
 ## The checks before you draft
 
@@ -134,6 +148,9 @@ side, never nested.
 - **Gravity** — every column is in priority order, no ties.
 - **Functional** — the map describes the experience, not the system.
 - **Walking skeleton ≠ MVP.**
+- **Feature** — every crossing of an Epic and a lane that carries work has
+  exactly one Feature, and its Out of Scope points at the Feature of the next
+  lane in the same Epic.
 - **Outcome lanes** — every lane is titled with the outcome it unlocks, not a
   label, and every story in it is strictly necessary to that outcome.
 - **The elevator pitch** — reading the backbone and then only the first
@@ -143,6 +160,6 @@ side, never nested.
   show up ("you skipped a couple of things here"). Each one is a story you
   forgot, or a question for step 4.
 
-With `--map`, these seven are the map's **DoR Check** section, each with one
+With `--map`, these eight — all but the walk — are the map's **DoR Check** section, each with one
 line of real reasoning — never a bare tick. A line that does not hold means
 the map is fixed before the drafts are shown.

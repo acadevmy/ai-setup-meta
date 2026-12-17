@@ -27,19 +27,28 @@ Show the tree, in release order, each item as `type [id] title`, with its
 scenario count, its tags and its open points:
 
 ```
-EPIC [EPIC-01] Trash bin — tags: shop
-├─ US [US-01] Archive a path — 4 scenarios
-├─ US [US-02] Restore an archived path — 3 scenarios, blocked by "Archive a path"
-└─ US [US-03] Delete an archived path for good — 3 scenarios — da dettagliare
+FEATURE [FEATURE-01] Trash bin — tags: shop
+├─ US [US-01] Archive a path — 4 scenarios — split: Workflow Steps
+│  └─ TASK [TASK-01] Add the archived state to paths
+├─ US [US-02] Restore an archived path — 3 scenarios, blocked by "Archive a path" — split: Operations (CRUD)
+└─ US [US-03] Delete an archived path for good — 3 scenarios — split: Operations (CRUD) — da dettagliare
      To confirm: can a manager delete what an editor archived?
 ```
 
-With `--map`, show the map above the tree: the backbone in one line, then one
-line per release lane listing its stories by title.
+Each story names the split pattern that produced it (`splitting.md`) — and,
+in the judgement calls below, why it beat the alternatives — or `split: none`
+when it was born whole, with the reason. With `--map`, show the map above the
+tree: the backbone in one line, then one line per release lane listing its
+features and, under each, its stories by title.
 
 Then one sentence for every judgement call the developer should know about —
-a story kept whole past five scenarios, a split you chose over another, a
-reviewer proposal you declined — and ask, header `Publish`:
+a story kept whole past five scenarios, a split you chose over another and why
+it beat the alternatives, a fallback split should an assumption turn out
+false, a reviewer proposal you declined. **Without `--map` and with more than
+five stories**, propose the map in one line: the developer can answer
+**Change something** and ask for it, and you draft `MAP-01.md` — lanes,
+features and all — before showing the tree again. Then ask, header
+`Publish`:
 
 - **Publish** — create everything on ClickUp;
 - **Change something** — the developer says what; edit the drafts, re-run
@@ -57,22 +66,33 @@ draft's `products`, plus `da dettagliare` when its body has an **Open points**
 section. **The description** is the draft's body: everything after the closing
 `---` of the frontmatter, unchanged.
 
-Create in this order, one `INTENT: create` per draft:
+Create parents before their children, one `INTENT: create` per draft:
 
 0. **The story map page**, when the run has a `MAP` draft — first, so every
    Epic can link to it (below).
 1. **Each Epic** — `task_type: Epic`, no parent.
-2. **Its spikes and tasks** — no `task_type` (the default type), `parent` the
-   Epic's `task_id`.
-3. **Its stories** — `task_type: User Story`, `parent` the Epic's `task_id`
-   when there is one, in an order where every `BLOCKED_BY` target is created
-   before the story that waits on it.
+2. **Each Feature** — `task_type: Feature`, `parent` its Epic's `task_id`
+   when it has one.
+3. **Each story** — `task_type: User Story`, `parent` its Feature's — or its
+   Epic's — `task_id` when it has one.
+4. **Each task and spike** — no `task_type` (the default type), `parent` the
+   `task_id` of the item its draft declares as `PARENT`, when there is one.
+
+Among siblings, create the target of a `BLOCKED_BY` first when you can. The
+parent comes first anyway, so an item blocked by its own child spike or task
+waits for that child to exist before the relation is written.
+
+The board nests as deep as the chain — Epic, Feature, story, task — so the
+ClickUp space needs **nested subtasks** enabled, and the workspace a `Feature`
+task type. A create refused for either is an error like any other (below):
+report it, and the drafts stay on disk for a run once the workspace allows it.
 
 The name follows `templates.md` (Titles). After each create:
 
 - **Relations.** For each `BLOCKED_BY` the draft declares, one `INTENT: relate`
-  with `relation: blocked_by` and the target's real id. A `RELATED` is written
-  by whichever of the two items is created second.
+  with `relation: blocked_by` and the target's real id — as soon as both items
+  exist. A `RELATED` is written by whichever of the two items is created
+  second.
 - **Missing tags.** `TAGS_MISSING` is reported, never fixed: the agent does not
   create tags, and neither do you.
 
@@ -143,8 +163,9 @@ publish those before starting anything new.
 ```
 Created on ClickUp:
 - MAP Trash bin story map — <page url>      (only with --map)
-- EPIC Trash bin — <url>
+- FEATURE Trash bin — <url>
 - US [Trash bin] Archive a path — <url>
+- TASK [Archive a path] Add the archived state to paths — <url>
 - US [Trash bin] Delete an archived path for good — <url> — da dettagliare
 Not created: <draft> — <reason>          (only when something failed)
 Tags not applied: <tag> on <item>        (only when TAGS_MISSING was not empty)
